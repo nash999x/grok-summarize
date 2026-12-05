@@ -79,6 +79,7 @@ python -m grok_summarize --file article.txt --length detailed
 python -m grok_summarize --file article.txt --format text
 python -m grok_summarize --file article.txt --output summary.md
 python -m grok_summarize --file article.txt --model grok-4.7 --timeout 120
+python -m grok_summarize --file article.txt --max-bullets 3
 ```
 
 All flags:
@@ -91,6 +92,7 @@ All flags:
 | `--demo` | Built-in sample text, no API key needed |
 | `--model MODEL` | Grok model (default: `grok-4.7`) |
 | `--length short\|medium\|detailed` | Summary length (default: `medium`) |
+| `--max-bullets N` | Limit the number of key-point bullets kept |
 | `--format markdown\|text` | Output format (default: `markdown`) |
 | `--output FILE` | Write the summary to FILE instead of stdout |
 | `--api-key KEY` | API key (or set `XAI_API_KEY`); never logged |

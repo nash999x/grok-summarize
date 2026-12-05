@@ -50,7 +50,7 @@ def load_sample_text() -> str:
 def fetch_url_text(url: str, timeout: int) -> str:
     """Fetch `url` and return its readable text with HTML stripped."""
     request = urllib.request.Request(
-        url, headers={"User-Agent": "grok-summarize/0.1.0"}, method="GET"
+        url, headers={"User-Agent": f"grok-summarize/{__version__}"}, method="GET"
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -109,6 +109,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help=f"Grok model to use (default: {DEFAULT_MODEL})")
     parser.add_argument("--length", choices=list(LENGTHS), default="medium",
                         help="summary length (default: medium)")
+    parser.add_argument("--max-bullets", type=int, default=None, metavar="N",
+                        help="limit the number of key-point bullets kept")
     parser.add_argument("--format", choices=list(FORMATS), default="markdown",
                         help="output format (default: markdown)")
     parser.add_argument("--output", metavar="FILE",
@@ -124,6 +126,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+
+    if args.max_bullets is not None and args.max_bullets < 1:
+        print("error: --max-bullets must be at least 1", file=sys.stderr)
+        return 2
 
     try:
         text = get_input(args)
@@ -163,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
             print("error: Grok returned an empty summary", file=sys.stderr)
             return 1
 
-    output = format_summary(summary, args.length, args.format)
+    output = format_summary(summary, args.length, args.format, args.max_bullets)
 
     if args.output:
         Path(args.output).write_text(output, encoding="utf-8")

@@ -105,34 +105,38 @@ def _strip_markdown(text: str) -> str:
 
 
 def format_summary(summary: str, length: str = "medium",
-                   fmt: str = "markdown") -> str:
+                   fmt: str = "markdown", max_bullets: int | None = None) -> str:
     """Render the parsed summary in the requested length and format.
 
     "short" keeps the TL;DR line and at most 3 bullets, and drops the
     "Why it matters" section. "medium" and "detailed" keep the whole
-    summary. The result always ends with one newline.
+    summary. `max_bullets` caps the number of bullet points kept, and
+    overrides the short-length cap of 3 when given. The result always
+    ends with one newline.
     """
     if length not in LENGTHS:
         raise ValueError(f"unknown length {length!r}; expected one of {LENGTHS}")
     if fmt not in FORMATS:
         raise ValueError(f"unknown format {fmt!r}; expected one of {FORMATS}")
+    if max_bullets is not None and max_bullets < 1:
+        raise ValueError("max_bullets must be at least 1")
     parsed = parse_summary(summary)
     if not parsed:
         return ""
-    if length == "short":
-        lines = parsed.splitlines()
-        kept: list[str] = []
-        bullets = 0
-        for line in lines:
-            stripped = line.strip()
-            if stripped.lower().startswith("## why it matters"):
-                break
-            if stripped.startswith("- "):
-                bullets += 1
-                if bullets > 3:
-                    continue
-            kept.append(line)
-        parsed = "\n".join(kept).strip()
+    cap = max_bullets if max_bullets is not None else (3 if length == "short" else None)
+    lines = parsed.splitlines()
+    kept: list[str] = []
+    bullets = 0
+    for line in lines:
+        stripped = line.strip()
+        if length == "short" and stripped.lower().startswith("## why it matters"):
+            break
+        if stripped.startswith("- "):
+            bullets += 1
+            if cap is not None and bullets > cap:
+                continue
+        kept.append(line)
+    parsed = "\n".join(kept).strip()
     if fmt == "text":
         parsed = _strip_markdown(parsed)
     return parsed + "\n"

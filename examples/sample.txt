@@ -1,0 +1,39 @@
+The quiet rise of small command-line tools
+
+For years, the default answer to a new software idea was a web app: a
+database, a login page, a dashboard, and a hosting bill. That stack makes
+sense for products that need many users and shared state, but it is a heavy
+way to solve a small problem. Lately, a different pattern has been gaining
+ground, especially among independent developers: a small command-line tool
+that does one job, reads plain text, and prints plain text.
+
+The appeal starts with speed. A focused tool can go from idea to working
+program in a weekend, because there is no frontend to design, no user
+accounts to manage, and no server to keep running. The author can spend
+their time on the one thing the tool actually does, instead of on the
+scaffolding around it. When something breaks, the whole program fits in
+one person's head, so a bug can be found and fixed in an evening rather
+than in a week of digging through layers.
+
+Trust is the second reason. A command-line tool that works on files on
+your own machine does not need your data to leave your computer. There is
+no account to create, no telemetry to wonder about, and no subscription
+that can change its price next month. If the tool is open source, anyone
+can read the code and see exactly what it does. That transparency matters
+for tools that touch code, documents, or personal notes, where the cost
+of a leak is high and the benefit of a hosted service is low.
+
+The third reason is composition. Because these tools read and write plain
+text, they fit naturally into scripts and pipelines. The output of one
+tool becomes the input of the next, so a user can build a personal
+workflow out of a handful of small programs instead of waiting for one
+big product to add every feature. A tool that reviews code can feed a
+tool that writes a commit message, which can feed a tool that summarizes
+a changelog. None of the tools needs to know about the others.
+
+None of this means big applications are going away. Shared, collaborative
+work still needs servers, and most people will always prefer a friendly
+interface to a terminal. But for a developer who wants to ship something
+real, a small tool is a realistic first step: it solves one problem, it
+can be reviewed in an afternoon, and it grows by adding one small feature
+at a time instead of by rewriting everything at once.
